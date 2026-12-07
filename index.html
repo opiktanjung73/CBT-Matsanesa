@@ -1,0 +1,1147 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MATSANESA CBT Application</title>
+<style>
+:root{--blue:#1264c7;--blue2:#2585ee;--ink:#18324d;--muted:#718096;--bg:#f2f6fb;--green:#16a36a;--orange:#ed941e;--red:#d94343}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);font-family:Inter,Segoe UI,Arial,sans-serif;color:var(--ink)}
+header{height:76px;background:linear-gradient(110deg,#0c4d9c,#1976d2);color:white;display:flex;align-items:center;padding:0 max(5vw,22px);gap:14px;box-shadow:0 3px 14px #153b6428}
+.logo{width:48px;height:48px;object-fit:contain;background:#fff;border-radius:12px;padding:3px}
+.brand{font-weight:800;font-size:19px;letter-spacing:.2px}
+.sub{font-size:11px;opacity:.85;margin-top:3px}
+main{max-width:1120px;margin:36px auto;padding:0 20px}
+.login-wrap{min-height:calc(100vh - 150px);display:grid;place-items:center}
+.login{background:#fff;width:min(440px,100%);padding:38px;border-radius:20px;box-shadow:0 14px 45px #21486b16}
+.login h1{text-align:center;margin:0 0 8px;font-size:27px}
+.login p{text-align:center;color:var(--muted);margin:0 0 28px}
+.field{margin:17px 0}
+.field label{display:block;font-size:13px;font-weight:700;margin-bottom:8px}
+.inputwrap{display:flex;align-items:center;border:1px solid #d9e2ee;border-radius:11px;padding:0 13px;background:#fbfdff}
+.inputwrap span{font-size:18px;color:#7890a8}
+.inputwrap input{border:0;outline:0;background:transparent;padding:14px 10px;width:100%;font-size:15px}
+.primary{border:0;border-radius:11px;background:var(--blue2);color:#fff;font-weight:800;font-size:16px;padding:15px;width:100%;cursor:pointer;box-shadow:0 6px 14px #2585ee35;transition:.15s}
+.primary:hover{background:#1269c8}
+.primary:disabled{background:#94bce8;cursor:not-allowed;box-shadow:none}
+.error{display:none;color:#c62d2d;background:#fff0f0;border-radius:9px;padding:11px;font-size:13px;margin-top:15px;text-align:center}
+.exam-head{display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap}
+.student{margin-left:auto;font-weight:700}
+.timer{background:#d93636;color:white;padding:11px 16px;border-radius:10px;font-weight:800;font-variant-numeric:tabular-nums}
+.listbtn{border:0;background:#e6f1ff;color:#145ca8;padding:11px 15px;border-radius:10px;font-weight:700;cursor:pointer}
+.progress{height:8px;background:#e1eaf4;border-radius:8px;margin:23px 0 20px;overflow:hidden}
+.progress>div{height:100%;background:#2383e8;width:0;transition:.2s}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 245px;gap:20px}
+.panel{background:white;border:1px solid #e4ebf3;border-radius:16px;padding:26px;box-shadow:0 8px 25px #21486b0b}
+.qtop{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+.qnum{font-size:13px;color:#55718e;font-weight:800;letter-spacing:.4px}
+.qtext{font-size:18px;line-height:1.55;font-weight:650;margin-bottom:20px}
+.qimage{display:block;max-width:min(100%,440px);max-height:245px;margin:8px auto 22px;border:1px solid #e0e9f2;border-radius:12px;background:#f8fbff;padding:8px}
+.options{display:grid;gap:11px}
+.option{display:flex;align-items:center;gap:12px;padding:13px 14px;border:1px solid #dfe7f0;border-radius:11px;cursor:pointer;transition:.15s}
+.option:hover{border-color:#80b6ed;background:#f6faff}
+.option:has(input:checked){border-color:#2383e8;background:#edf6ff}
+.option input{accent-color:#1976d2;width:18px;height:18px}
+.option img{width:105px;height:65px;object-fit:contain;border-radius:7px;background:#fff}
+.nav{display:flex;gap:10px;justify-content:space-between;margin-top:25px;flex-wrap:wrap}
+.nav button{border:0;border-radius:10px;padding:12px 16px;font-weight:750;cursor:pointer}
+.secondary{background:#eaf0f7;color:#37516c}
+.doubt{background:#fff0d9;color:#a96100}
+.next{background:#1976d2;color:white}
+.side h3{margin:0 0 15px}
+.legend{font-size:12px;color:#6c7d90;display:flex;gap:12px;flex-wrap:wrap;margin-bottom:15px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;background:#cdd8e5}
+.dot.blue{background:#1976d2}
+.dot.green{background:#18a66b}
+.dot.orange{background:#ed941e}
+.qgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.qgrid button{height:37px;border:0;border-radius:8px;background:#eaf0f6;color:#456079;font-weight:800;cursor:pointer}
+.qgrid button.current{background:#1976d2;color:#fff}
+.qgrid button.done{background:#19a66b;color:#fff}
+.qgrid button.flag{outline:2px solid #ed941e;outline-offset:1px}
+.side-note{font-size:12px;color:#7b8da0;line-height:1.5;margin-top:16px}
+.hidden{display:none!important}
+.modalback{position:fixed;inset:0;background:#10263e80;display:grid;place-items:center;padding:20px;z-index:5}
+.modal{background:white;border-radius:16px;padding:25px;width:min(420px,100%);box-shadow:0 20px 70px #071b30aa}
+.modal h2{margin-top:0}
+.modal-actions{display:flex;gap:10px;margin-top:20px}
+.modal-actions button{flex:1;border:0;border-radius:9px;padding:12px;font-weight:800;cursor:pointer}
+.foot{text-align:center;color:#91a0b0;font-size:12px;margin:24px}
+.status-badge{display:inline-block;padding:8px 14px;border-radius:8px;font-size:13px;font-weight:700;margin-top:12px}
+.status-loading{background:#e6f1ff;color:#145ca8}
+.status-success{background:#e2f7ed;color:#15965f}
+.status-error{background:#fff0f0;color:#c62d2d}
+.admin-grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:22px;align-items:start}
+.admin-field{margin-bottom:14px}
+.admin-field label{display:block;font-size:13px;font-weight:700;margin-bottom:6px;color:var(--ink)}
+.admin-input,.admin-textarea,.admin-select{width:100%;border:1px solid #d9e2ee;border-radius:10px;padding:11px 13px;font-size:14px;font-family:inherit;background:#fbfdff;outline:none;transition:.15s}
+.admin-input:focus,.admin-textarea:focus,.admin-select:focus{border-color:var(--blue2);background:#fff}
+.admin-textarea{min-height:86px;resize:vertical}
+.q-item{border:1px solid #e4ebf3;border-radius:12px;padding:14px;margin-bottom:12px;background:#fbfdff}
+.q-item-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:8px}
+.del-btn{border:0;background:#ffe8e8;color:#c62d2d;padding:6px 11px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer}
+.del-btn:hover{background:#ffd4d4}
+.badge-key{display:inline-block;background:#e2f7ed;color:#15965f;font-size:11px;font-weight:800;padding:3px 8px;border-radius:6px;margin-top:6px}
+.admin-tabs{display:flex;gap:10px;margin-bottom:20px;border-bottom:2px solid #e4ebf3;padding-bottom:12px;flex-wrap:wrap}
+.tab-btn{border:0;background:#eaf0f7;color:#37516c;padding:10px 18px;border-radius:10px;font-weight:750;font-size:14px;cursor:pointer;transition:.15s}
+.tab-btn.active{background:var(--blue2);color:#fff;box-shadow:0 4px 12px #2585ee30}
+.table-wrap{overflow-x:auto;border:1px solid #e4ebf3;border-radius:12px}
+.res-table{width:100%;border-collapse:collapse;font-size:13px;text-align:left}
+.res-table th{background:#f4f8fd;color:#37516c;font-weight:800;padding:12px 14px;border-bottom:1px solid #e4ebf3;white-space:nowrap}
+.res-table td{padding:11px 14px;border-bottom:1px solid #eef3f8;color:var(--ink)}
+.res-table tr:last-child td{border-bottom:0}
+.res-table tr:hover td{background:#fafcff}
+.score-pill{display:inline-block;background:#e2f7ed;color:#15965f;font-weight:800;padding:4px 10px;border-radius:8px}
+@media(max-width:780px){.layout,.admin-grid{grid-template-columns:1fr}.side{order:-1}.qgrid{grid-template-columns:repeat(10,1fr)}main{margin:22px auto}.panel{padding:19px}.student{width:100%;margin:0}.brand{font-size:16px}}
+</style>
+</head>
+<body>
+<header>
+  <img class="logo" src="https://drive.google.com/uc?export=view&id=1IbDBrZNxpOAV1Iwy2Uwl_QRxrlNcwzJz" onerror="this.style.visibility='hidden'" alt="Logo madrasah">
+  <div>
+    <div class="brand">MATSANESA CBT Application</div>
+    <div class="sub">Computer Based Test · MTsN 1 Maluku Tengah</div>
+  </div>
+</header>
+
+<!-- HALAMAN LOGIN -->
+<main id="loginScreen" class="login-wrap">
+  <section class="login">
+    <h1>Selamat Datang</h1>
+    <p>Silakan masuk untuk memulai ujian</p>
+    <form id="loginForm">
+      <div class="field">
+        <label for="username">Username</label>
+        <div class="inputwrap"><span>♙</span><input id="username" autocomplete="username" placeholder="Masukkan username" required></div>
+      </div>
+      <div class="field">
+        <label for="password">Password</label>
+        <div class="inputwrap"><span>🔑</span><input id="password" type="password" autocomplete="current-password" placeholder="Masukkan password" required></div>
+      </div>
+      <button class="primary" id="loginBtn" type="submit">Login</button>
+      <div class="error" id="loginError">Maaf salah, hubungi Proktor</div>
+    </form>
+  </section>
+</main>
+
+<!-- HALAMAN UJIAN -->
+<main id="examScreen" class="hidden">
+  <div class="exam-head">
+    <div>
+      <div style="font-weight:850;font-size:20px">MATSANESA CBT</div>
+      <div style="color:#718096;font-size:12px">Ujian IPA · Sistem Peredaran Darah</div>
+    </div>
+    <div class="student" id="studentName"></div>
+    <div class="timer" id="timer">30:00</div>
+    <button class="listbtn" id="toggleList">☷ Daftar Soal</button>
+  </div>
+  <div class="progress"><div id="progressBar"></div></div>
+  <div class="layout">
+    <section class="panel">
+      <div class="qtop">
+        <div class="qnum" id="qNumber">SOAL 1 DARI 10</div>
+        <div style="font-size:12px;color:#8394a7">Pilih satu jawaban yang paling tepat</div>
+      </div>
+      <div class="qtext" id="questionText"></div>
+      <div id="questionImage"></div>
+      <div class="options" id="options"></div>
+      <div class="nav">
+        <button class="secondary" id="prev">← Soal Sebelumnya</button>
+        <button class="doubt" id="flag">⚑ Ragu-Ragu</button>
+        <button class="next" id="next">Soal Selanjutnya →</button>
+      </div>
+    </section>
+    <aside class="panel side" id="questionList">
+      <h3>Daftar Soal</h3>
+      <div class="legend">
+        <span><i class="dot blue"></i>Dikerjakan</span>
+        <span><i class="dot green"></i>Terjawab</span>
+        <span><i class="dot orange"></i>Ragu-ragu</span>
+      </div>
+      <div class="qgrid" id="qgrid"></div>
+      <div class="side-note">Biru: soal yang sedang dibuka · Hijau: sudah dijawab · Oranye: ditandai ragu-ragu.</div>
+    </aside>
+  </div>
+  <div class="foot">Pastikan semua jawaban telah diperiksa sebelum mengakhiri ujian.</div>
+</main>
+
+<!-- HALAMAN ADMIN (INPUT & KELOLA SOAL + REKAP HASIL) -->
+<main id="adminScreen" class="hidden">
+  <div class="exam-head" style="margin-bottom:18px">
+    <div>
+      <div style="font-weight:850;font-size:21px">Panel Admin · MATSANESA CBT</div>
+      <div style="color:#718096;font-size:13px">Soal &amp; hasil ujian tersinkronisasi langsung ke Google Sheets untuk diakses semua peserta</div>
+    </div>
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+      <button class="listbtn" id="testConnBtn" style="background:#e2f7ed;color:#15965f">🔌 Tes Koneksi Server</button>
+      <button class="listbtn" id="previewExamBtn">▶ Uji Coba Tampilan Ujian</button>
+      <button class="secondary" style="border:0;border-radius:10px;padding:11px 15px;font-weight:700;cursor:pointer" id="adminLogoutBtn">Keluar</button>
+    </div>
+  </div>
+  <div id="serverConnStatus" style="margin-bottom:14px;font-size:13px"></div>
+
+  <!-- Tab Navigasi Admin -->
+  <div class="admin-tabs">
+    <button type="button" class="tab-btn active" id="tabQuestionsBtn">📝 Kelola Bank Soal (<span id="tabQBadge">0</span>)</button>
+    <button type="button" class="tab-btn" id="tabResultsBtn">📊 Rekap Hasil Ujian (<span id="tabRBadge">0</span>)</button>
+  </div>
+
+  <!-- TAB 1: KELOLA BANK SOAL -->
+  <div id="adminTabQuestions" class="admin-grid">
+    <!-- Kolom Kiri: Form Input Satuan & Upload Massal -->
+    <div style="display:grid;gap:20px">
+      <!-- Kartu Upload Soal Massal (CSV) -->
+      <section class="panel" style="border-color:#c8dff8;background:#f9fcff">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap">
+          <h3 style="margin:0;font-size:17px;color:#1264c7">📤 Upload Soal Massal (CSV)</h3>
+          <button type="button" class="listbtn" id="downloadTemplateBtn" style="padding:7px 12px;font-size:12px">⬇ Unduh Template CSV</button>
+        </div>
+        <div style="font-size:12px;color:#55718e;line-height:1.5;margin-bottom:12px">
+          Format kolom sesuai Spreadsheet: <strong>Pertanyaan, URL_Gambar, Opsi_A, Opsi_B, Opsi_C, Opsi_D, Kunci</strong> (Kunci bisa diisi huruf <code>A/B/C/D</code> atau angka <code>0/1/2/3</code>).
+        </div>
+        <div class="admin-field" style="margin-bottom:10px">
+          <input type="file" id="csvFileInput" accept=".csv,.txt" class="admin-input" style="background:#fff;padding:9px">
+        </div>
+        <div id="csvPreviewInfo" style="font-size:12px;color:#18324d;margin-bottom:10px;font-weight:600"></div>
+        <button type="button" class="primary" id="uploadCsvBtn" style="padding:12px;font-size:14px" disabled>Unggah Semua Soal ke Spreadsheet</button>
+        <div id="csvUploadStatus" style="margin-top:10px;font-size:13px;text-align:center"></div>
+      </section>
+
+      <!-- Form Input Soal Baru Satuan -->
+      <section class="panel">
+        <h3 style="margin-top:0;margin-bottom:16px;font-size:18px">Tambah Soal Baru (Satuan)</h3>
+        <form id="addQuestionForm">
+          <div class="admin-field">
+            <label for="inQ">Pertanyaan *</label>
+            <textarea id="inQ" class="admin-textarea" placeholder="Tulis teks pertanyaan di sini..." required></textarea>
+          </div>
+          <div class="admin-field">
+            <label for="inImg">URL Gambar Ilustrasi (Opsional)</label>
+            <input id="inImg" class="admin-input" placeholder="https://... (kosongkan jika tidak ada gambar)">
+          </div>
+          <div class="admin-field">
+            <label for="inOptA">Pilihan A *</label>
+            <input id="inOptA" class="admin-input" placeholder="Jawaban A" required>
+          </div>
+          <div class="admin-field">
+            <label for="inOptB">Pilihan B *</label>
+            <input id="inOptB" class="admin-input" placeholder="Jawaban B" required>
+          </div>
+          <div class="admin-field">
+            <label for="inOptC">Pilihan C *</label>
+            <input id="inOptC" class="admin-input" placeholder="Jawaban C" required>
+          </div>
+          <div class="admin-field">
+            <label for="inOptD">Pilihan D *</label>
+            <input id="inOptD" class="admin-input" placeholder="Jawaban D" required>
+          </div>
+          <div class="admin-field">
+            <label for="inKey">Kunci Jawaban Benar *</label>
+            <select id="inKey" class="admin-select">
+              <option value="0">Pilihan A</option>
+              <option value="1">Pilihan B</option>
+              <option value="2">Pilihan C</option>
+              <option value="3">Pilihan D</option>
+            </select>
+          </div>
+          <button class="primary" id="saveQuestionBtn" type="submit">Simpan Soal ke Spreadsheet</button>
+          <div id="adminFormStatus" style="margin-top:12px;font-size:13px;text-align:center"></div>
+        </form>
+      </section>
+    </div>
+
+    <!-- Daftar Soal Tersimpan -->
+    <section class="panel">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+        <h3 style="margin:0;font-size:18px">Daftar Soal di Spreadsheet (<span id="serverQCount">0</span>)</h3>
+        <button class="listbtn" id="refreshQBtn" style="padding:7px 12px;font-size:12px">↻ Muat Ulang</button>
+      </div>
+      <div style="font-size:12px;color:#718096;margin-bottom:14px;line-height:1.5">
+        Semua soal di bawah ini otomatis tersimpan di tab <strong>Soal</strong> pada Google Sheets dan akan muncul di perangkat seluruh siswa saat login.
+      </div>
+      <div id="adminQuestionList" style="max-height:560px;overflow-y:auto;padding-right:4px">
+        <div style="text-align:center;color:#718096;padding:24px">Memuat daftar soal...</div>
+      </div>
+    </section>
+  </div>
+
+  <!-- TAB 2: REKAP HASIL UJIAN SISWA -->
+  <div id="adminTabResults" class="hidden">
+    <section class="panel">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:10px">
+        <div>
+          <h3 style="margin:0;font-size:18px">Rekap Nilai Peserta Ujian (<span id="serverRCount">0</span>)</h3>
+          <div style="font-size:12px;color:#718096;margin-top:4px">Data diambil langsung dari tab <strong>Hasil</strong> di Google Sheets</div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="listbtn" id="refreshRBtn" style="padding:8px 13px;font-size:12px">↻ Segarkan Nilai</button>
+          <button class="secondary" id="exportCsvBtn" style="border:0;border-radius:9px;padding:8px 13px;font-size:12px;font-weight:750;cursor:pointer">⬇ Unduh CSV</button>
+        </div>
+      </div>
+
+      <div id="adminResultsContainer">
+        <div style="text-align:center;color:#718096;padding:24px">Memuat data hasil ujian...</div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<!-- MODAL KONFIRMASI SELESAI -->
+<div class="modalback hidden" id="submitModal">
+  <div class="modal">
+    <h2>Akhiri ujian?</h2>
+    <p id="submitText">Apakah Anda yakin ingin mengakhiri ujian?</p>
+    <div class="modal-actions">
+      <button class="secondary" id="cancelSubmit">Kembali</button>
+      <button class="next" id="confirmSubmit">Ya, Selesai</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// URL Web App Google Apps Script Anda
+const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwXMtp-2Fnkzrftj1oV4NeGezkQVL6vEhaUiGzaeHLt1Hw1V16xj1Fw9nUokumKQSffTQ/exec';
+
+// Aset Ilustrasi SVG Bawaan
+const svg = (s) => 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(s);
+const heart = svg(`<svg xmlns="http://www.w3.org/2000/svg" width="440" height="210" viewBox="0 0 440 210"><rect width="440" height="210" rx="14" fill="#f4f9ff"/><path d="M216 35 C180 5 140 55 216 128 C292 55 252 5 216 35Z" fill="#df5a64" stroke="#a83243" stroke-width="4"/><path d="M215 32 L215 123" stroke="white" stroke-width="5"/><path d="M177 73 L145 73 L125 96 L95 96 M254 74 L285 74 L304 52 L336 52" fill="none" stroke="#2476bd" stroke-width="9" stroke-linecap="round"/><text x="22" y="185" font-size="14" fill="#345">Ilustrasi sederhana jantung manusia</text></svg>`);
+const flow = svg(`<svg xmlns="http://www.w3.org/2000/svg" width="440" height="180" viewBox="0 0 440 180"><rect width="440" height="180" rx="14" fill="#f7fbff"/><g font-size="15" text-anchor="middle" font-family="Arial"><rect x="15" y="58" width="105" height="55" rx="10" fill="#dceeff" stroke="#2877bd"/><text x="67" y="91" fill="#17466d">Jantung</text><path d="M122 85 H166 l-9 -7 m9 7 l-9 7" fill="none" stroke="#2476bd" stroke-width="3"/><rect x="169" y="58" width="105" height="55" rx="10" fill="#e2f7ed" stroke="#15965f"/><text x="221" y="91" fill="#176342">Paru-paru</text><path d="M276 85 H320 l-9 -7 m9 7 l-9 7" fill="none" stroke="#2476bd" stroke-width="3"/><rect x="323" y="58" width="102" height="55" rx="10" fill="#fff0df" stroke="#d78a27"/><text x="374" y="91" fill="#895312">Tubuh</text></g></svg>`);
+const vessel = svg(`<svg xmlns="http://www.w3.org/2000/svg" width="440" height="170" viewBox="0 0 440 170"><rect width="440" height="170" rx="14" fill="#f7fbff"/><path d="M40 85 C110 15 160 155 220 85 S330 15 400 85" fill="none" stroke="#d94b58" stroke-width="28" stroke-linecap="round"/><path d="M40 85 C110 15 160 155 220 85 S330 15 400 85" fill="none" stroke="#f28a8f" stroke-width="14" stroke-linecap="round"/><text x="220" y="153" text-anchor="middle" font-size="14" fill="#345">Ilustrasi pembuluh darah</text></svg>`);
+const opts = [
+  svg(`<svg xmlns="http://www.w3.org/2000/svg" width="150" height="90"><rect width="150" height="90" rx="10" fill="#fff0f0"/><path d="M75 12 C40 0 25 35 75 75 C125 35 110 0 75 12" fill="#d84d5b"/></svg>`),
+  svg(`<svg xmlns="http://www.w3.org/2000/svg" width="150" height="90"><rect width="150" height="90" rx="10" fill="#eef7ff"/><path d="M25 45 H125" stroke="#2476bd" stroke-width="24" stroke-linecap="round"/><path d="M25 45 H125" stroke="#8cc4f3" stroke-width="12" stroke-linecap="round"/></svg>`),
+  svg(`<svg xmlns="http://www.w3.org/2000/svg" width="150" height="90"><rect width="150" height="90" rx="10" fill="#f1fbf5"/><circle cx="75" cy="45" r="28" fill="#e6a1a1"/><circle cx="75" cy="45" r="12" fill="#fff"/></svg>`),
+  svg(`<svg xmlns="http://www.w3.org/2000/svg" width="150" height="90"><rect width="150" height="90" rx="10" fill="#fff8e9"/><path d="M25 45 Q75 5 125 45 Q75 85 25 45" fill="#e6a23c"/></svg>`)
+];
+
+// Bank Soal Bawaan (Cadangan jika sheet Soal kosong)
+const defaultQuestions = [
+  {q:"Organ utama yang berfungsi memompa darah ke seluruh tubuh adalah ....",a:["Paru-paru","Jantung","Ginjal","Hati"],c:1},
+  {q:"Perhatikan ilustrasi berikut. Bagian tubuh yang ditunjukkan berfungsi memompa darah adalah ....",img:heart,a:["Lambung","Jantung","Usus halus","Hati"],c:1},
+  {q:"Pembuluh darah yang membawa darah keluar dari jantung disebut ....",a:["Vena","Kapiler","Arteri","Venula"],c:2},
+  {q:"Komponen darah yang berperan mengangkut oksigen ke seluruh tubuh adalah ....",a:["Sel darah merah","Sel darah putih","Keping darah","Plasma darah"],c:0},
+  {q:"Perhatikan alur peredaran darah berikut. Urutan yang benar untuk peredaran darah kecil adalah ....",img:flow,a:["Jantung → paru-paru → jantung","Jantung → seluruh tubuh → jantung","Paru-paru → seluruh tubuh → paru-paru","Jantung → ginjal → jantung"],c:0},
+  {q:"Fungsi utama sel darah putih (leukosit) adalah ....",a:["Mengangkut oksigen","Melawan kuman penyebab penyakit","Membekukan darah","Mengangkut sari makanan"],c:1},
+  {q:"Perhatikan ilustrasi pembuluh darah. Pembuluh yang memiliki dinding tebal dan elastis untuk menahan tekanan tinggi adalah ....",img:vessel,a:["Kapiler","Vena","Arteri","Venula"],c:2},
+  {q:"Bagian darah yang berperan dalam proses pembekuan darah ketika terjadi luka adalah ....",a:["Eritrosit","Leukosit","Plasma","Trombosit"],c:3},
+  {q:"Manakah gambar yang menunjukkan bentuk sel darah merah (eritrosit)?",imageOptions:true,a:opts,c:2},
+  {q:"Manakah gambar yang menunjukkan pembuluh darah arteri?",imageOptions:true,a:opts,c:1}
+];
+
+let questions = JSON.parse(JSON.stringify(defaultQuestions));
+let current = 0, answers = {}, flags = {}, seconds = 1800, student = '', timerInterval = null, isFinished = false;
+let latestResults = [];
+let parsedCsvQuestions = [];
+
+const $ = id => document.getElementById(id);
+
+function escapeHtml(str) {
+  return String(str || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+// Konversi otomatis link berbagi Google Drive menjadi tautan gambar langsung
+function normalizeImageUrl(url) {
+  const raw = String(url || '').trim();
+  if (!raw) return '';
+  if (raw.startsWith('data:image/')) return raw;
+  const match = raw.match(/(?:drive\.google\.com\/(?:file\/d\/|open\?.*?id=|uc\?.*?id=|thumbnail\?.*?id=)|docs\.google\.com\/(?:file\/d\/|open\?.*?id=|uc\?.*?id=)|lh3\.googleusercontent\.com\/d\/)([a-zA-Z0-9_-]+)/);
+  if (match && match[1]) {
+    return `https://drive.google.com/thumbnail?id=${match[1]}&sz=w1000`;
+  }
+  return raw;
+}
+
+function getDriveFallbackUrl(url) {
+  const raw = String(url || '').trim();
+  const match = raw.match(/(?:drive\.google\.com\/(?:file\/d\/|open\?.*?id=|uc\?.*?id=|thumbnail\?.*?id=)|docs\.google\.com\/(?:file\/d\/|open\?.*?id=|uc\?.*?id=)|lh3\.googleusercontent\.com\/d\/)([a-zA-Z0-9_-]+)/);
+  return (match && match[1]) ? `https://lh3.googleusercontent.com/d/${match[1]}` : '';
+}
+
+function extractImageUrlFromOption(val) {
+  const raw = String(val || '').trim();
+  if (!raw) return '';
+  // Jika ada prefix label seperti "A: https://..." atau "A. https://...", ekstrak bagian URL-nya
+  const urlMatch = raw.match(/(data:image\/[^\s"']+|https?:\/\/[^\s"']+)/i);
+  return urlMatch ? urlMatch[1].trim() : '';
+}
+
+// Mendeteksi apakah isi opsi merupakan link gambar atau data URI gambar
+function isImageOptionValue(val) {
+  const extracted = extractImageUrlFromOption(val);
+  if (!extracted) return false;
+  if (extracted.startsWith('data:image/')) return true;
+  if (/(?:drive|docs)\.google\.com\/(?:file\/d\/|open\?|uc\?|thumbnail\?)|lh3\.googleusercontent\.com\/d\/|googleusercontent\.com\/|ibb\.co\/|i\.ibb\.co\/|imgur\.com\/|i\.imgur\.com\//i.test(extracted)) {
+    return true;
+  }
+  return /\.(png|jpe?g|gif|webp|svg|bmp|avif)(\?.*)?$/i.test(extracted);
+}
+
+// Helper merender elemen visual opsi (teks atau gambar + fallback Google Drive)
+function renderOptionVisualHtml(rawOpt, labelText) {
+  const cleanVal = String(rawOpt || '').trim();
+  if (isImageOptionValue(cleanVal)) {
+    const extractedUrl = extractImageUrlFromOption(cleanVal);
+    const imgSrc = normalizeImageUrl(extractedUrl);
+    const imgFallback = getDriveFallbackUrl(extractedUrl);
+    return `
+      <span style="display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap">
+        <strong style="min-width:18px">${escapeHtml(labelText)}</strong>
+        <img src="${escapeHtml(imgSrc)}" ${imgFallback ? `onerror="this.onerror=null;this.src='${escapeHtml(imgFallback)}'"` : ''} alt="Opsi ${escapeHtml(labelText)}" style="width:110px;height:68px;object-fit:contain;border-radius:8px;border:1px solid #d9e2ee;background:#fff;padding:4px">
+        <span style="font-size:11px;color:#6c7d90;word-break:break-all">${escapeHtml(extractedUrl)}</span>
+      </span>
+    `;
+  }
+  return `<span>${escapeHtml(labelText ? labelText + '. ' : '')}${escapeHtml(cleanVal)}</span>`;
+}
+
+function sha256Hex(buffer) {
+  return Array.from(new Uint8Array(buffer)).map(b => b.toString(16).padStart(2, '0')).join('');
+}
+
+// Komunikasi JSONP aman ke Google Apps Script (timeout 30 detik)
+function callAppsScriptJSONP(queryParams, timeoutMs = 30000) {
+  return new Promise((resolve, reject) => {
+    if (!APPS_SCRIPT_URL || !APPS_SCRIPT_URL.startsWith('https://script.google.com/macros/s/')) {
+      reject(new Error('URL Apps Script belum dipasang dengan benar.'));
+      return;
+    }
+    const callbackName = 'cbtCb_' + Date.now() + '_' + Math.floor(Math.random() * 100000);
+    const script = document.createElement('script');
+    let finished = false;
+
+    const cleanup = () => {
+      finished = true;
+      try { delete window[callbackName]; } catch (e) {}
+      if (script.parentNode) script.remove();
+      clearTimeout(timer);
+    };
+
+    const timer = setTimeout(() => {
+      if (!finished) {
+        cleanup();
+        reject(new Error('Waktu koneksi ke Apps Script habis (Timeout). Periksa koneksi internet atau URL deployment.'));
+      }
+    }, timeoutMs);
+
+    window[callbackName] = (payload) => {
+      if (finished) return;
+      cleanup();
+      resolve(payload || {});
+    };
+
+    script.onerror = () => {
+      if (!finished) {
+        cleanup();
+        reject(new Error('Apps Script tidak dapat diakses. Pastikan Web App di-deploy dengan akses Anyone.'));
+      }
+    };
+
+    const qs = new URLSearchParams({
+      ...queryParams,
+      callback: callbackName,
+      t: String(Date.now())
+    });
+    script.src = APPS_SCRIPT_URL + '?' + qs.toString();
+    document.head.appendChild(script);
+  });
+}
+
+// Verifikasi Login via Apps Script
+async function verifyWithAppsScript(username, password) {
+  if (!window.crypto || !crypto.subtle) {
+    throw new Error('Browser tidak mendukung SHA-256. Gunakan koneksi HTTPS atau browser terbaru.');
+  }
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(password));
+  const passwordHash = sha256Hex(digest);
+  return await callAppsScriptJSONP({
+    action: 'login',
+    u: username,
+    h: passwordHash,
+    raw: password
+  });
+}
+
+// Muat daftar soal dari Google Sheets
+async function fetchQuestionsFromServer() {
+  try {
+    const res = await callAppsScriptJSONP({ action: 'getQuestions' });
+    if (res && res.ok && Array.isArray(res.questions) && res.questions.length > 0) {
+      return { loaded: true, questions: res.questions };
+    }
+    return { loaded: false, questions: [] };
+  } catch (err) {
+    console.warn('Gagal mengambil soal dari server, memakai soal bawaan:', err);
+    return { loaded: false, questions: [] };
+  }
+}
+
+// Event Login
+$('loginForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const u = $('username').value.trim();
+  const p = $('password').value;
+  const err = $('loginError');
+  const btn = $('loginBtn');
+
+  err.style.display = 'none';
+  err.textContent = 'Maaf salah, hubungi Proktor';
+  btn.disabled = true;
+  btn.textContent = 'Memeriksa...';
+
+  try {
+    const res = await verifyWithAppsScript(u, p);
+    if (!res || !res.ok) {
+      err.textContent = (res && res.message) ? res.message : 'Maaf salah, hubungi Proktor';
+      err.style.display = 'block';
+      return;
+    }
+
+    student = res.name || u;
+    if (res.role === 'admin') {
+      openAdminScreen();
+    } else {
+      const serverQ = await fetchQuestionsFromServer();
+      questions = serverQ.loaded ? serverQ.questions : JSON.parse(JSON.stringify(defaultQuestions));
+      startExam();
+    }
+  } catch (ex) {
+    console.error('Login CBT gagal:', ex);
+    err.textContent = 'Login gagal: ' + (ex && ex.message ? ex.message : String(ex));
+    err.style.display = 'block';
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Login';
+  }
+});
+
+// Mulai Ujian Peserta
+function startExam() {
+  current = 0;
+  answers = {};
+  flags = {};
+  seconds = 1800;
+  isFinished = false;
+
+  $('loginScreen').classList.add('hidden');
+  $('adminScreen').classList.add('hidden');
+  $('examScreen').classList.remove('hidden');
+  $('studentName').textContent = 'Peserta: ' + student;
+
+  if (timerInterval) clearInterval(timerInterval);
+  $('timer').textContent = '30:00';
+  render();
+
+  timerInterval = setInterval(() => {
+    if (isFinished) return;
+    if (seconds > 0) {
+      seconds--;
+      const m = String(Math.floor(seconds / 60)).padStart(2, '0');
+      const s = String(seconds % 60).padStart(2, '0');
+      $('timer').textContent = `${m}:${s}`;
+    } else {
+      finish();
+    }
+  }, 1000);
+}
+
+// Render Soal Ujian
+function render() {
+  if (!questions.length) return;
+  const q = questions[current];
+  $('qNumber').textContent = `SOAL ${current + 1} DARI ${questions.length}`;
+  $('questionText').textContent = q.q;
+
+  const imgSrc = normalizeImageUrl(q.img);
+  const imgFallback = getDriveFallbackUrl(q.img);
+  $('questionImage').innerHTML = imgSrc
+    ? `<img class="qimage" src="${escapeHtml(imgSrc)}" ${imgFallback ? `onerror="this.onerror=null;this.src='${escapeHtml(imgFallback)}'"` : ''} alt="Ilustrasi soal">`
+    : '';
+
+  $('options').innerHTML = '';
+  (q.a || []).forEach((a, i) => {
+    const label = document.createElement('label');
+    label.className = 'option';
+    const radio = document.createElement('input');
+    radio.type = 'radio';
+    radio.name = 'answer';
+    radio.checked = answers[current] === i;
+    radio.addEventListener('change', () => {
+      answers[current] = i;
+      updateProgress();
+      renderGrid();
+    });
+    label.append(radio);
+
+    if (q.imageOptions || isImageOptionValue(a)) {
+      const im = document.createElement('img');
+      const optLetter = String.fromCharCode(65 + i);
+      const extractedUrl = extractImageUrlFromOption(a) || a;
+      const optSrc = normalizeImageUrl(extractedUrl);
+      const optFallback = getDriveFallbackUrl(extractedUrl);
+      im.src = optSrc;
+      im.style.cssText = 'width:135px;height:82px;object-fit:contain;border-radius:8px;border:1px solid #d9e2ee;background:#fff;padding:4px';
+      if (optFallback) {
+        im.onerror = function () {
+          this.onerror = null;
+          this.src = optFallback;
+        };
+      }
+      im.alt = 'Pilihan gambar ' + optLetter;
+      const tx = document.createElement('span');
+      tx.style.fontWeight = '750';
+      tx.textContent = optLetter + '.';
+      label.append(tx, im);
+    } else {
+      const tx = document.createElement('span');
+      tx.textContent = String.fromCharCode(65 + i) + '. ' + a;
+      label.append(tx);
+    }
+    $('options').append(label);
+  });
+
+  $('prev').disabled = current === 0;
+  $('prev').style.opacity = current === 0 ? .45 : 1;
+  $('next').textContent = current === questions.length - 1 ? 'Selesai →' : 'Soal Selanjutnya →';
+  $('flag').textContent = flags[current] ? '⚑ Hapus Ragu-Ragu' : '⚑ Ragu-Ragu';
+  updateProgress();
+  renderGrid();
+}
+
+function updateProgress() {
+  const total = questions.length || 1;
+  $('progressBar').style.width = (Object.keys(answers).length / total * 100) + '%';
+}
+
+function renderGrid() {
+  const g = $('qgrid');
+  g.innerHTML = '';
+  questions.forEach((q, i) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = i + 1;
+    b.className = (i === current ? 'current ' : '') + (answers[i] !== undefined ? 'done ' : '') + (flags[i] ? 'flag' : '');
+    b.title = answers[i] !== undefined ? 'Sudah dijawab' : 'Belum dijawab';
+    b.onclick = () => { current = i; render(); };
+    g.append(b);
+  });
+}
+
+$('prev').onclick = () => {
+  if (current > 0) { current--; render(); }
+};
+
+$('next').onclick = () => {
+  if (current < questions.length - 1) {
+    current++;
+    render();
+  } else {
+    $('submitText').textContent = `Anda telah menjawab ${Object.keys(answers).length} dari ${questions.length} soal. Akhiri ujian sekarang?`;
+    $('submitModal').classList.remove('hidden');
+  }
+};
+
+$('flag').onclick = () => {
+  flags[current] = !flags[current];
+  $('flag').textContent = flags[current] ? '⚑ Hapus Ragu-Ragu' : '⚑ Ragu-Ragu';
+  renderGrid();
+};
+
+$('toggleList').onclick = () => $('questionList').classList.toggle('hidden');
+$('cancelSubmit').onclick = () => $('submitModal').classList.add('hidden');
+$('confirmSubmit').onclick = finish;
+
+// Kirim hasil ujian ke Google Sheets
+async function sendScoreToSheet(payload) {
+  const statusEl = $('saveScoreStatus');
+  const retryBtn = $('retryScoreBtn');
+  if (statusEl) {
+    statusEl.className = 'status-badge status-loading';
+    statusEl.textContent = 'Mengirim nilai ke Google Sheets...';
+  }
+  if (retryBtn) retryBtn.disabled = true;
+
+  try {
+    const res = await callAppsScriptJSONP({
+      action: 'saveResult',
+      u: payload.username,
+      benar: String(payload.benar),
+      total: String(payload.total),
+      nilai: String(payload.nilai),
+      detail: payload.detail
+    });
+    if (res && res.ok) {
+      if (statusEl) {
+        statusEl.className = 'status-badge status-success';
+        statusEl.textContent = '✓ Nilai berhasil tersimpan ke Google Sheets';
+      }
+      if (retryBtn) retryBtn.classList.add('hidden');
+    } else {
+      throw new Error((res && res.message) || 'Gagal menyimpan nilai');
+    }
+  } catch (err) {
+    if (statusEl) {
+      statusEl.className = 'status-badge status-error';
+      statusEl.textContent = '✖ Gagal menyimpan nilai: ' + (err && err.message ? err.message : String(err));
+    }
+    if (retryBtn) {
+      retryBtn.classList.remove('hidden');
+      retryBtn.disabled = false;
+    }
+  }
+}
+
+function finish() {
+  if (isFinished) return;
+  isFinished = true;
+  if (timerInterval) clearInterval(timerInterval);
+  $('submitModal').classList.add('hidden');
+
+  const totalSoal = questions.length || 1;
+  const benar = questions.reduce((n, q, i) => n + (answers[i] === q.c ? 1 : 0), 0);
+  const nilaiAkhir = Math.round((benar / totalSoal) * 100);
+  const detailJawaban = questions.map((q, i) => {
+    const ansLetter = answers[i] !== undefined ? String.fromCharCode(65 + answers[i]) : '-';
+    const keyLetter = String.fromCharCode(65 + (Number(q.c) || 0));
+    return `${i + 1}:${ansLetter}(${keyLetter})`;
+  }).join(', ');
+
+  const scorePayload = {
+    username: student,
+    benar: benar,
+    total: totalSoal,
+    nilai: nilaiAkhir,
+    detail: detailJawaban
+  };
+
+  $('examScreen').innerHTML = `
+    <section class="login" style="margin:60px auto;text-align:center">
+      <h1>Ujian Selesai</h1>
+      <p>Terima kasih, <strong>${escapeHtml(student)}</strong>. Jawaban telah direkap.</p>
+      <div style="font-size:42px;font-weight:850;color:#176fbd">${nilaiAkhir}/100</div>
+      <p>Jawaban benar: <strong>${benar}</strong> dari <strong>${totalSoal}</strong> soal.</p>
+      <div id="saveScoreStatus" class="status-badge status-loading">Mengirim nilai ke Google Sheets...</div>
+      <div style="margin-top:16px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+        <button type="button" id="retryScoreBtn" class="doubt hidden" style="border:0;border-radius:9px;padding:10px 15px;font-weight:750;cursor:pointer">↻ Kirim Ulang Nilai</button>
+        <button type="button" onclick="location.reload()" class="secondary" style="border:0;border-radius:9px;padding:10px 15px;font-weight:750;cursor:pointer">Kembali ke Login</button>
+      </div>
+    </section>
+  `;
+
+  $('retryScoreBtn').onclick = () => sendScoreToSheet(scorePayload);
+  sendScoreToSheet(scorePayload);
+}
+
+// ==========================================
+// LOGIKA HALAMAN ADMIN (SOAL, CSV & HASIL)
+// ==========================================
+function openAdminScreen() {
+  if (timerInterval) clearInterval(timerInterval);
+  $('loginScreen').classList.add('hidden');
+  $('examScreen').classList.add('hidden');
+  $('adminScreen').classList.remove('hidden');
+  switchAdminTab('questions');
+  loadAdminQuestions();
+  loadAdminResults();
+}
+
+function switchAdminTab(tabName) {
+  const isQ = tabName === 'questions';
+  $('tabQuestionsBtn').classList.toggle('active', isQ);
+  $('tabResultsBtn').classList.toggle('active', !isQ);
+  $('adminTabQuestions').classList.toggle('hidden', !isQ);
+  $('adminTabResults').classList.toggle('hidden', isQ);
+  if (!isQ) {
+    loadAdminResults();
+  }
+}
+
+$('tabQuestionsBtn').onclick = () => switchAdminTab('questions');
+$('tabResultsBtn').onclick = () => switchAdminTab('results');
+
+$('testConnBtn').onclick = async () => {
+  const el = $('serverConnStatus');
+  el.innerHTML = '<span class="status-badge status-loading">⏳ Menguji koneksi ke Google Apps Script...</span>';
+  try {
+    const start = Date.now();
+    const res = await callAppsScriptJSONP({ action: 'ping' });
+    const ms = Date.now() - start;
+    if (res && res.ok) {
+      el.innerHTML = `<span class="status-badge status-success">✓ ${escapeHtml(res.message)} (${ms} ms · ${escapeHtml(res.version || 'aktif')})</span>`;
+    } else {
+      el.innerHTML = `<span class="status-badge status-error">✖ Respons tidak valid: ${escapeHtml((res && res.message) || 'Tidak diketahui')}</span>`;
+    }
+  } catch (err) {
+    el.innerHTML = `<span class="status-badge status-error">✖ ${escapeHtml(err && err.message ? err.message : String(err))}</span>`;
+  }
+};
+
+async function loadAdminQuestions() {
+  const listEl = $('adminQuestionList');
+  listEl.innerHTML = '<div style="text-align:center;color:#718096;padding:20px">Memuat soal dari Spreadsheet...</div>';
+  try {
+    const res = await callAppsScriptJSONP({ action: 'getQuestions' });
+    const list = (res && res.ok && Array.isArray(res.questions)) ? res.questions : [];
+    $('serverQCount').textContent = String(list.length);
+    $('tabQBadge').textContent = String(list.length);
+
+    if (!list.length) {
+      listEl.innerHTML = '<div style="text-align:center;color:#718096;padding:24px">Belum ada soal di tab <strong>Soal</strong> pada Spreadsheet. Silakan tambahkan soal baru atau unggah CSV.</div>';
+      return;
+    }
+
+    listEl.innerHTML = '';
+    list.forEach((item, idx) => {
+      const card = document.createElement('div');
+      card.className = 'q-item';
+      const keyLetter = String.fromCharCode(65 + (Number(item.c) || 0));
+      const previewImg = normalizeImageUrl(item.img);
+      const previewFallback = getDriveFallbackUrl(item.img);
+      card.innerHTML = `
+        <div class="q-item-head">
+          <div style="font-weight:750;font-size:14px;color:var(--ink)">${idx + 1}. ${escapeHtml(item.q)}</div>
+          <button type="button" class="del-btn" data-idx="${idx}">Hapus</button>
+        </div>
+        ${previewImg ? `
+          <div style="margin:6px 0 8px">
+            <img src="${escapeHtml(previewImg)}" ${previewFallback ? `onerror="this.onerror=null;this.src='${escapeHtml(previewFallback)}'"` : ''} alt="Pratinjau gambar soal" style="max-width:100%;max-height:140px;border-radius:8px;border:1px solid #d9e2ee;background:#fff;padding:4px;display:block">
+            <div style="font-size:11px;color:#2383e8;margin-top:4px;word-break:break-all">🖼 ${escapeHtml(item.img)}</div>
+          </div>` : ''}
+        <div style="font-size:12px;color:#4a5e75;display:grid;gap:6px">
+          <div>${renderOptionVisualHtml(item.a[0] || '', 'A')}</div>
+          <div>${renderOptionVisualHtml(item.a[1] || '', 'B')}</div>
+          <div>${renderOptionVisualHtml(item.a[2] || '', 'C')}</div>
+          <div>${renderOptionVisualHtml(item.a[3] || '', 'D')}</div>
+        </div>
+        <div class="badge-key">Kunci: ${keyLetter}</div>
+      `;
+      card.querySelector('.del-btn').onclick = () => deleteAdminQuestion(idx, card.querySelector('.del-btn'));
+      listEl.appendChild(card);
+    });
+  } catch (err) {
+    listEl.innerHTML = `<div class="status-badge status-error">Gagal memuat soal: ${escapeHtml(err && err.message ? err.message : String(err))}</div>`;
+  }
+}
+
+async function deleteAdminQuestion(index, btnEl) {
+  if (btnEl) {
+    btnEl.disabled = true;
+    btnEl.textContent = 'Menghapus...';
+  }
+  try {
+    const res = await callAppsScriptJSONP({
+      action: 'deleteQuestion',
+      index: String(index)
+    });
+    if (res && res.ok) {
+      await loadAdminQuestions();
+    } else {
+      throw new Error((res && res.message) || 'Gagal menghapus soal');
+    }
+  } catch (err) {
+    if (btnEl) {
+      btnEl.disabled = false;
+      btnEl.textContent = 'Hapus';
+    }
+    $('adminFormStatus').innerHTML = `<span class="status-badge status-error">✖ ${escapeHtml(err && err.message ? err.message : String(err))}</span>`;
+  }
+}
+
+$('addQuestionForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const btn = $('saveQuestionBtn');
+  const statusEl = $('adminFormStatus');
+
+  const payload = {
+    action: 'addQuestion',
+    q: $('inQ').value.trim(),
+    img: $('inImg').value.trim(),
+    a0: $('inOptA').value.trim(),
+    a1: $('inOptB').value.trim(),
+    a2: $('inOptC').value.trim(),
+    a3: $('inOptD').value.trim(),
+    c: $('inKey').value
+  };
+
+  btn.disabled = true;
+  btn.textContent = 'Menyimpan ke Spreadsheet...';
+  statusEl.innerHTML = '<span class="status-badge status-loading">Mengirim data soal...</span>';
+
+  try {
+    const res = await callAppsScriptJSONP(payload);
+    if (res && res.ok) {
+      $('addQuestionForm').reset();
+      statusEl.innerHTML = '<span class="status-badge status-success">✓ Soal berhasil disimpan ke Google Sheets!</span>';
+      await loadAdminQuestions();
+    } else {
+      throw new Error((res && res.message) || 'Gagal menyimpan soal');
+    }
+  } catch (err) {
+    statusEl.innerHTML = `<span class="status-badge status-error">✖ ${escapeHtml(err && err.message ? err.message : String(err))}</span>`;
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Simpan Soal ke Spreadsheet';
+  }
+});
+
+// Parser CSV (mendukung koma ',' dan titik koma ';', serta tanda kutip ganda)
+function parseCsvRows(text) {
+  const clean = String(text || '').replace(/^\uFEFF/, '');
+  const firstLine = clean.split(/\r?\n/)[0] || '';
+  const commaCount = (firstLine.match(/,/g) || []).length;
+  const semiCount = (firstLine.match(/;/g) || []).length;
+  const delim = semiCount > commaCount ? ';' : ',';
+
+  const rows = [];
+  let row = [];
+  let val = '';
+  let inQuotes = false;
+
+  for (let i = 0; i < clean.length; i++) {
+    const ch = clean[i];
+    const next = clean[i + 1];
+    if (ch === '"' && inQuotes && next === '"') {
+      val += '"';
+      i++;
+    } else if (ch === '"') {
+      inQuotes = !inQuotes;
+    } else if (ch === delim && !inQuotes) {
+      row.push(val.trim());
+      val = '';
+    } else if ((ch === '\n' || ch === '\r') && !inQuotes) {
+      if (ch === '\r' && next === '\n') i++;
+      row.push(val.trim());
+      if (row.some(cell => cell !== '')) rows.push(row);
+      row = [];
+      val = '';
+    } else {
+      val += ch;
+    }
+  }
+  row.push(val.trim());
+  if (row.some(cell => cell !== '')) rows.push(row);
+  return rows;
+}
+
+function parseKeyIndex(rawKey) {
+  const k = String(rawKey || '').trim().toUpperCase();
+  if (k === 'A' || k === '0') return 0;
+  if (k === 'B' || k === '1') return 1;
+  if (k === 'C' || k === '2') return 2;
+  if (k === 'D' || k === '3') return 3;
+  return 0;
+}
+
+$('downloadTemplateBtn').onclick = () => {
+  const templateLines = [
+    'Pertanyaan,URL_Gambar,Opsi_A,Opsi_B,Opsi_C,Opsi_D,Kunci',
+    '"Organ pemompa darah pada manusia adalah ....","https://drive.google.com/file/d/1IbDBrZNxpOAV1Iwy2Uwl_QRxrlNcwzJz/view?usp=sharing","Paru-paru","Jantung","Hati","Ginjal","B"',
+    '"Pembuluh darah yang kaya oksigen dari paru-paru ke jantung adalah ....","","Arteri pulmonalis","Vena pulmonalis","Aorta","Kapiler","B"',
+    '"Manakah gambar berikut yang menunjukkan ilustrasi sesuai link Google Drive?","","https://drive.google.com/file/d/1IbDBrZNxpOAV1Iwy2Uwl_QRxrlNcwzJz/view?usp=sharing","Paru-paru","Ginjal","Lambung","A"'
+  ];
+  const blob = new Blob(['\uFEFF' + templateLines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'template_soal_matsanesa_cbt.csv';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+};
+
+$('csvFileInput').addEventListener('change', (e) => {
+  const file = e.target.files && e.target.files[0];
+  parsedCsvQuestions = [];
+  $('csvUploadStatus').innerHTML = '';
+
+  if (!file) {
+    $('csvPreviewInfo').textContent = '';
+    $('uploadCsvBtn').disabled = true;
+    return;
+  }
+
+  const reader = new FileReader();
+  reader.onload = (ev) => {
+    const rawRows = parseCsvRows(ev.target.result || '');
+    if (!rawRows.length) {
+      $('csvPreviewInfo').textContent = 'File CSV kosong.';
+      $('uploadCsvBtn').disabled = true;
+      return;
+    }
+
+    const firstCell = String(rawRows[0][0] || '').toLowerCase();
+    const startIdx = (firstCell.includes('pertanyaan') || firstCell.includes('soal') || firstCell.includes('question')) ? 1 : 0;
+
+    const validItems = [];
+    for (let i = startIdx; i < rawRows.length; i++) {
+      const r = rawRows[i];
+      const q = String(r[0] || '').trim();
+      const img = String(r[1] || '').trim();
+      const a0 = String(r[2] || '').trim();
+      const a1 = String(r[3] || '').trim();
+      const a2 = String(r[4] || '').trim();
+      const a3 = String(r[5] || '').trim();
+      const c = parseKeyIndex(r[6]);
+
+      if (q && a0 && a1 && a2 && a3) {
+        validItems.push({ q, img, a: [a0, a1, a2, a3], c });
+      }
+    }
+
+    parsedCsvQuestions = validItems;
+    if (validItems.length > 0) {
+      $('csvPreviewInfo').textContent = `✓ Terbaca ${validItems.length} soal siap diunggah dari "${file.name}".`;
+      $('uploadCsvBtn').disabled = false;
+    } else {
+      $('csvPreviewInfo').textContent = '⚠ Tidak ditemukan baris soal lengkap (wajib ada Pertanyaan & Opsi A-D).';
+      $('uploadCsvBtn').disabled = true;
+    }
+  };
+  reader.readAsText(file, 'UTF-8');
+});
+
+$('uploadCsvBtn').onclick = async () => {
+  if (!parsedCsvQuestions.length) return;
+  const btn = $('uploadCsvBtn');
+  const statusEl = $('csvUploadStatus');
+  btn.disabled = true;
+
+  let savedCount = 0;
+  const total = parsedCsvQuestions.length;
+
+  for (let i = 0; i < total; i++) {
+    const item = parsedCsvQuestions[i];
+    statusEl.innerHTML = `<span class="status-badge status-loading">Mengunggah soal ${i + 1} dari ${total}...</span>`;
+    try {
+      const res = await callAppsScriptJSONP({
+        action: 'addQuestion',
+        q: item.q,
+        img: item.img,
+        a0: item.a[0],
+        a1: item.a[1],
+        a2: item.a[2],
+        a3: item.a[3],
+        c: String(item.c)
+      });
+      if (res && res.ok) {
+        savedCount++;
+      } else {
+        throw new Error((res && res.message) || 'Gagal menyimpan');
+      }
+    } catch (err) {
+      statusEl.innerHTML = `<span class="status-badge status-error">✖ Gagal mengunggah (${savedCount}/${total} tersimpan): ${escapeHtml(err && err.message ? err.message : String(err))}</span>`;
+      btn.disabled = false;
+      await loadAdminQuestions();
+      return;
+    }
+    await new Promise(r => setTimeout(r, 350));
+  }
+
+  statusEl.innerHTML = `<span class="status-badge status-success">✓ Berhasil mengunggah ${savedCount} dari ${total} soal ke Spreadsheet!</span>`;
+  parsedCsvQuestions = [];
+  $('csvFileInput').value = '';
+  $('csvPreviewInfo').textContent = '';
+  await loadAdminQuestions();
+};
+
+// Rekap Hasil Ujian di Admin
+async function loadAdminResults() {
+  const container = $('adminResultsContainer');
+  container.innerHTML = '<div style="text-align:center;color:#718096;padding:24px">Memuat hasil ujian dari Spreadsheet...</div>';
+  try {
+    const res = await callAppsScriptJSONP({ action: 'getResults' });
+    const list = (res && res.ok && Array.isArray(res.results)) ? res.results : [];
+    latestResults = list;
+    $('serverRCount').textContent = String(list.length);
+    $('tabRBadge').textContent = String(list.length);
+
+    if (!list.length) {
+      container.innerHTML = '<div style="text-align:center;color:#718096;padding:24px">Belum ada hasil ujian peserta yang masuk ke tab <strong>Hasil</strong>.</div>';
+      return;
+    }
+
+    const rowsHtml = list.map((r, i) => `
+      <tr>
+        <td>${i + 1}</td>
+        <td>${escapeHtml(r.waktu)}</td>
+        <td><strong>${escapeHtml(r.username)}</strong></td>
+        <td>${escapeHtml(r.benar)} / ${escapeHtml(r.total)}</td>
+        <td><span class="score-pill">${escapeHtml(r.nilai)}</span></td>
+        <td style="font-size:12px;color:#55718e;max-width:280px;word-break:break-word">${escapeHtml(r.detail)}</td>
+      </tr>
+    `).join('');
+
+    container.innerHTML = `
+      <div class="table-wrap">
+        <table class="res-table">
+          <thead>
+            <tr>
+              <th>No</th>
+              <th>Waktu Selesai</th>
+              <th>Username</th>
+              <th>Benar</th>
+              <th>Nilai Akhir</th>
+              <th>Detail Jawaban</th>
+            </tr>
+          </thead>
+          <tbody>${rowsHtml}</tbody>
+        </table>
+      </div>
+    `;
+  } catch (err) {
+    container.innerHTML = `<div class="status-badge status-error">Gagal memuat hasil ujian: ${escapeHtml(err && err.message ? err.message : String(err))}</div>`;
+  }
+}
+
+$('refreshQBtn').onclick = loadAdminQuestions;
+$('refreshRBtn').onclick = loadAdminResults;
+
+$('exportCsvBtn').onclick = () => {
+  if (!latestResults.length) return;
+  const header = ['No', 'Waktu_Selesai', 'Username', 'Benar', 'Total_Soal', 'Nilai_Akhir', 'Detail_Jawaban'];
+  const lines = [header.join(',')];
+  latestResults.forEach((r, i) => {
+    const row = [
+      i + 1,
+      `"${String(r.waktu || '').replace(/"/g, '""')}"`,
+      `"${String(r.username || '').replace(/"/g, '""')}"`,
+      r.benar,
+      r.total,
+      r.nilai,
+      `"${String(r.detail || '').replace(/"/g, '""')}"`
+    ];
+    lines.push(row.join(','));
+  });
+  const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'rekap_hasil_matsanesa_cbt.csv';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+};
+
+$('previewExamBtn').onclick = async () => {
+  const serverQ = await fetchQuestionsFromServer();
+  questions = serverQ.loaded ? serverQ.questions : JSON.parse(JSON.stringify(defaultQuestions));
+  student = student || 'Administrator (Preview)';
+  startExam();
+};
+
+$('adminLogoutBtn').onclick = () => {
+  $('adminScreen').classList.add('hidden');
+  $('loginScreen').classList.remove('hidden');
+  $('loginForm').reset();
+  $('loginError').style.display = 'none';
+};
+</script>
+</body>
+</html>
